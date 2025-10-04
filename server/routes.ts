@@ -9,62 +9,120 @@ function countWords(text: string): number {
   return text.trim().split(/\s+/).length;
 }
 
-async function fixCodeWithOpenAI(code: string, language: string): Promise<{ correctedCode: string; reasoning: string }> {
-  if (!process.env.OPENAI_API_KEY) {
+function calculatePromoEndTime(): Date {
+  const now = Date.now();
+  const FORTY_EIGHT_HOURS = 48 * 60 * 60 * 1000;
+  const currentWindowStart = Math.floor(now / FORTY_EIGHT_HOURS) * FORTY_EIGHT_HOURS;
+  const promoEndsAt = new Date(currentWindowStart + FORTY_EIGHT_HOURS);
+  return promoEndsAt;
+}
+
+async function fixCodeWithOpenRouter(code: string, language: string): Promise<{ correctedCode: string; reasoning: string }> {
+  if (!process.env.OPENROUTER_API_KEY) {
     return {
       correctedCode: code,
-      reasoning: "OpenAI API key not configured. Add your OPENAI_API_KEY to enable AI-powered code correction. For now, your code is returned unchanged."
+      reasoning: "OpenRouter API key not configured. Add your OPENROUTER_API_KEY to enable AI-powered code correction. For now, your code is returned unchanged."
     };
   }
 
   try {
-    const OpenAI = (await import("openai")).default;
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
-    const prompt = `You are a legendary software engineer with 1000 years of combined experience. 
-Correct the user's ${language} code and provide detailed reasoning of mistakes fixed and optimizations applied.
-Output JSON in this exact format:
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "deepseek/deepseek-chat-v3.1:free",
+        messages: [
+          {
+            role: "system",
+            content: "You are CodeZen, the ultimate 1000-year coding genius mentor. Detect, fix, optimize, and explain code in the clearest possible way, using concise and professional language. Always respond with valid JSON containing 'corrected_code' and 'reasoning' fields."
+          },
+          {
+            role: "user",
+            content: `Analyze and fix this ${language} code. Return JSON with:
 {
-  "corrected_code": "<corrected code>",
+  "corrected_code": "<the fixed code>",
   "reasoning": "<clear explanation of what was fixed and why>"
 }
-Always produce professional-grade results. Do NOT mention token or word limits.
 
 Code to analyze:
-${code}`;
-
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "system",
-          content: "You are an expert code reviewer and optimizer. Always respond with valid JSON containing corrected_code and reasoning fields."
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.7,
+${code}`
+          }
+        ],
+        temperature: 0.7,
+      })
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    if (!response.ok) {
+      throw new Error(`OpenRouter API error: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content;
+    
+    if (!content) {
+      throw new Error("No response from OpenRouter");
+    }
+
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    const result = jsonMatch ? JSON.parse(jsonMatch[0]) : { corrected_code: code, reasoning: content };
     
     return {
       correctedCode: result.corrected_code || code,
       reasoning: result.reasoning || "Code has been analyzed and optimized."
     };
   } catch (error: any) {
-    console.error("OpenAI API error:", error);
+    console.error("OpenRouter API error:", error);
     return {
       correctedCode: code,
-      reasoning: `Unable to process code correction: ${error.message}. Your original code is returned unchanged.`
+      reasoning: "CodeZen servers are busy — please try again in a moment or upgrade your plan for priority access."
     };
   }
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  app.get("/api/promo", (req, res) => {
+    const promoEndsAt = calculatePromoEndTime();
+    res.json({
+      promo_active: true,
+      promo_ends_at: promoEndsAt.toISOString(),
+      original_price: 60,
+      discounted_price: 47.99,
+      discount_percent: 20
+    });
+  });
+
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const { name, email, message } = req.body;
+
+      if (!name || !email || !message) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      if (name.length > 100 || email.length > 100 || message.length > 1000) {
+        return res.status(400).json({ message: "Input too long" });
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ message: "Invalid email address" });
+      }
+
+      await storage.createContactMessage({ name, email, message });
+
+      res.json({ 
+        success: true,
+        message: "Thanks! We'll get back to you within 48 hours." 
+      });
+    } catch (error: any) {
+      console.error("Error in /api/contact:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/fix", async (req, res) => {
     try {
       const { code, language = "javascript" } = req.body;
@@ -103,7 +161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const { correctedCode, reasoning } = await fixCodeWithOpenAI(code, language);
+      const { correctedCode, reasoning } = await fixCodeWithOpenRouter(code, language);
 
       user = await storage.updateUserUsage(DEFAULT_USER_ID);
 

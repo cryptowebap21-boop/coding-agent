@@ -1,5 +1,5 @@
 import { db } from "@db";
-import { users, codeSubmissions, type User, type InsertUser, type CodeSubmission, type InsertCodeSubmission, PLAN_LIMITS } from "@shared/schema";
+import { users, codeSubmissions, contactMessages, type User, type InsertUser, type CodeSubmission, type InsertCodeSubmission, type ContactMessage, type InsertContactMessage, PLAN_LIMITS } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {
@@ -9,6 +9,7 @@ export interface IStorage {
   resetDailyUsage(userId: string): Promise<User>;
   createSubmission(submission: InsertCodeSubmission): Promise<CodeSubmission>;
   getUserHistory(userId: string, limit?: number): Promise<CodeSubmission[]>;
+  createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
 }
 
 export class MemStorage implements IStorage {
@@ -90,6 +91,15 @@ export class MemStorage implements IStorage {
       .slice(0, limit);
     return userSubmissions;
   }
+
+  async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
+    const contactMessage: ContactMessage = {
+      id: Math.random().toString(36).substring(7),
+      ...message,
+      timestamp: new Date(),
+    };
+    return contactMessage;
+  }
 }
 
 export class DbStorage implements IStorage {
@@ -154,6 +164,11 @@ export class DbStorage implements IStorage {
       .orderBy(codeSubmissions.timestamp)
       .limit(limit);
     return history.reverse();
+  }
+
+  async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
+    const [contactMessage] = await db.insert(contactMessages).values(message).returning();
+    return contactMessage;
   }
 }
 

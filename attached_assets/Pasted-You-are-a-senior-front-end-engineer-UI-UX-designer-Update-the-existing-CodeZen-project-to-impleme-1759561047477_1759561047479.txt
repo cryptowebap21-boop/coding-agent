@@ -1,0 +1,192 @@
+You are a senior front-end engineer & UI/UX designer. Update the existing CodeZen project to implement the following precise visual and UX changes. Modify components and styles directly — do not scaffold new unrelated features.
+
+1) Global styles
+- Use Tailwind CSS v3.2. Set body background to #1e1e2f and default text to text-gray-200.
+- Import Google Font 'Inter'.
+- Add CSS variables:
+  --accent-start: #00ffd5; --accent-end: #b28cff;
+
+2) Header/Nav
+- Replace header with left text logo "CodeZen" (gradient fill). Right: links Home | Features | Pricing | Contact and CTA "Start Free" button using class:
+  btn-accent => `inline-flex items-center rounded-2xl px-6 py-2 font-semibold shadow-xl transform transition-transform duration-200 hover:scale-105`
+- Add mobile floating CTA: circular 64px button bottom-right with same gradient and shadow.
+
+3) Hero
+- Two-column responsive layout. Left: headline
+  `<h1 class="text-5xl md:text-6xl font-extrabold leading-tight">CodeZen — Fix, Optimize, and Level Up Your Code</h1>`
+- Subhead: `<p class="text-lg md:text-xl text-gray-300">Automatically correct errors, optimize logic, and understand every fix with expert reasoning.</p>`
+- Right: editor mock card with classes:
+  `backdrop-blur-sm bg-white/5 border border-white/6 rounded-xl p-4 shadow-2xl relative`
+  Add top neon accent bar: `<div class="absolute top-0 left-0 right-0 h-1 rounded-t-xl" style="background:linear-gradient(90deg,var(--accent-start),var(--accent-end)); box-shadow:0 6px 20px rgba(0,255,213,0.06)"></div>`
+- Add subtle animated gradient blob behind hero using framer-motion with slow floating.
+
+4) Feature cards
+- 3 cards horizontally, each with icon 48px, title 18px, summary 13px. On hover: apply translateY(-6px) and increase shadow.
+
+5) Pricing
+- 3 cards Free/Premium/Pro with bullet points:
+  Free: 2 req/day, 300 words input
+  Premium: 40 req/day, 800 words input — Most Popular badge
+  Pro: 80 req/day, 1,500 words input
+- Premium card: `scale-105 border-[3px] border-transparent bg-gradient-to-tr from-white/4 to-white/6` and show badge:
+  `<span class="inline-block px-3 py-1 rounded-full text-sm font-semibold" style="background:linear-gradient(90deg,var(--accent-start),var(--accent-end)); color:#000;">Most Popular</span>`
+
+6) Dashboard
+- Replace textarea with a styled code editor component. If Monaco isn't available, implement a styled `<textarea>` with monospaced font:
+  `class="bg-[#0f1724] border border-white/6 rounded-lg p-4 font-mono text-sm h-72 overflow-auto"`
+- Add language selector chip at top-right of input: `inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 text-sm`.
+- Add progress bar below input to show used words (Tailwind: container with bg-white/6 and inner div width computed from used/limit and gradient fill).
+- Submit button sticky bottom of input: `position: sticky; bottom:16px;` style `btn-accent`.
+- On submit: show multi-stage progress text updates and an animated progress bar.
+
+7) Result panel
+- Side-by-side: show corrected code (syntax-highlighted) and reasoning block. Add "confidence badge" top-right:
+  `<div class="inline-flex items-center gap-2 px-2 py-1 rounded-full text-xs font-semibold" :class="{'bg-green-100 text-green-900':conf>=0.8,'bg-yellow-100 text-yellow-900':conf>=0.5,'bg-red-100 text-red-900':conf<0.5}">Confidence: 92%</div>`
+- Add inline annotations: each changed line should show small tooltip on hover with short reason. Use data attributes to store reasons.
+
+8) Loader & microcopy
+- Loader shows 3 messages in sequence: "Scanning for syntax errors...", "Generating fix...", "Validating changes..." with fade transitions. Use framer-motion to animate.
+
+9) Footer (CRITICAL)
+- Remove all footer columns. Replace footer content with:
+  Left: text logo "CodeZen"
+  Right: inline links: "Terms" | "Privacy"
+  Center or small: `© 2025 CodeZen. All rights reserved.`
+
+10) Accessibility & security
+- Ensure code blocks use `<pre><code>` with escaped content, not innerHTML.
+- Add `Content-Security-Policy` header in backend: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';`
+- Ensure API key is only used server-side.
+
+11) Small-screen behaviour
+- Hero stacks; CTA sticky bottom; input full width; result collapsible under input.
+
+12) Remove noise
+- Delete any placeholder sections that are duplicates or irrelevant. Do not add blog/resource lists or extra social icons.
+
+13) Provide updated copy
+- Hero, subhead, 3 features bullets, pricing bullets, CTA text, 3 testimonial snippets (I will accept generated sample text).
+
+Make these changes directly to the project files, updating components, CSS/Tailwind config, and any static assets. Output the modified files and confirm readiness to run. Do not include references to 'GPT' or other third-party AI providers anywhere.
+
+End of instructions.
+
+--- ADDITIONAL REQUIREMENTS (PRICING PSYCHOLOGY + FOOTER CONTENT)
+Append the following features precisely to the existing instructions above — implement these as fully-functional UI + minimal backend support (server time endpoints) so they are real and reliable (not fake UI-only).
+
+A) Pro Discount + 48-hour Countdown (Psychology-driven)
+- Visual design:
+  - Add a prominent **discount badge** on the Pro card: `🔥 20% OFF — Limited Time`.
+  - Show **original price** struck-through (e.g., `Was $60`) and show discounted price (`Now $47.99`) in large type.
+  - Display small microcopy: “Most users choose this tier — unlock full power.”
+- Countdown timer behavior:
+  - Implement a **rolling 48-hour promotional window** that is **server-driven**:
+    - Backend endpoint: `GET /api/promo` returns JSON:
+      `{ "promo_active": true|false, "promo_ends_at": "<ISO timestamp>", "original_price": $60, "discounted_price": 47.99, "discount_percent": 20 }`
+    - Promo window logic: compute `promo_ends_at` as `((floor(now / 48h) * 48h) + 48h)` — i.e., the server always exposes the current 48-hour window end. This produces a continuously running countdown that resets on schedule (rolling 48-hour cycle).
+    - Frontend should poll `/api/promo` on load and every 5 minutes to keep timer accurate. If `promo_active` becomes false, hide discount UI and show standard price.
+  - The timer must display days/hours/min/sec; when it reaches zero, animate the Pro card to revert from discounted view to standard view.
+- Marketing mechanics (copy + UX):
+  - Use anchoring: show `Was $60$` struck-through and `Now $47.99` prominently with 20% savings badge: `Save 20%`.
+  - CTA microcopy for discounted Pro: “Claim discount — limited time”.
+  - Add small reassurance text under pricing: “30-day money-back guarantee” and “Cancel anytime” to reduce friction.
+- No real special backend billing: Stripe integration stays placeholder, but frontend should visually show discount and pass `promo_code` or `discount_applied` flag to checkout stub for future integration.
+
+B) Marketing Psychology & Conversion Hooks (low-cost, high-impact)
+- Emphasize **anchoring**: show Pro as the reference and Premium as the value choice (e.g., arrange visual weights so Premium card is center and Pro is to the right).
+- Add **social proof microcopy** in Pricing: “Join 10,000+ developers” (use this only as microcopy if you want — safe as a general trust cue).
+- Add **risk reversal** microcopy: “30-day money-back guarantee” under all paid plans.
+- Use **urgency** without false scarcity: the rolling 48-hour countdown creates urgency while resetting predictably.
+- Add **Most Popular** badge on Premium and a subtle pulsing glow around Premium card to increase conversions.
+
+C) Footer content — only essential and real sections
+- Footer MUST include only the following links (create pages if they do not exist — real minimal content not placeholders):
+  - About (brief one-paragraph about CodeZen mission, no filler)
+  - Pricing (link to the pricing section; anchor link allowed)
+  - Contact (simple contact form page with name/email/message and server endpoint POST `/api/contact` that stores messages to DB or sends to a configured email stub)
+  - Terms (static page with basic Terms text)
+  - Privacy (static page with basic Privacy text)
+- Do NOT include any other columns, resource lists, blog links, social icons, or extra site links.
+- Content for About/Contact/Terms/Privacy should be real minimal copy (not “coming soon”). Example copy:
+  - About: “CodeZen helps developers fix and optimize code quickly with expert-quality reasoning — fast, affordable, and easy to use.”
+  - Contact: simple form + brief message: “We usually reply within 24–48 hours.”
+  - Terms & Privacy: basic, standard legal copy (you can use short boilerplate text with headings — not placeholders).
+
+D) Implementation details & acceptance criteria
+- The `/api/promo` endpoint must be implemented in the backend and return correct rolling promo times derived from server time — no client-only timers.
+- Frontend countdown must visually sync to server `promo_ends_at` and handle network failures gracefully (show cached timer or hide discount UI).
+- The discount UI must be purely visual for now (Stripe checkout stub should accept a `discount_applied` flag), do not implement real billing changes yet.
+- Contact form should validate input, throttle submissions (rate-limit), and record to a server-side store or log for manual review.
+- All new pages (About/Contact/Terms/Privacy) should be accessible via footer links and styled to match site tone.
+- Ensure accessibility (aria labels) and security for the contact endpoint (sanitize inputs, prevent injections).
+
+E) Copy & microcopy specifics to add in place
+- Pricing microcopy lines:
+  - “Was $60” (struck) → “Now $47.99” (bold) → small badge “Save 20%”
+  - “30-day money-back guarantee — Cancel anytime”
+  - “Most users choose Premium” label on Premium
+  - “Claim discount — limited time” CTA text on Pro while promo active
+- Contact page microcopy:
+  - Header: “Get in touch”
+  - Subtext: “Have feedback or need help? Send us a message — we reply within 24–48 hours.”
+  - Success message: “Thanks! We’ll get back to you within 48 hours.”
+
+F) Small analytics + UI behaviors (non-invasive)
+- Frontend should track these events (no external analytics required; just console logs or server-side events for now):
+  - `promo_viewed`, `promo_clicked`, `plan_selected`, `contact_sent`
+- Implement graceful degradation if server time is unreachable: hide promo UI and show standard prices.
+
+---
+
+End of additions. Apply these additions exactly to the original update instructions above. Make sure the final generated files include the `/api/promo` endpoint, Footer pages (About/Contact/Terms/Privacy), contact endpoint, discount UI, countdown sync logic, and the adjusted pricing UI and copy. Everything else in the original prompt remains unchanged.
+
+Do not remove or change any existing functional requirement previously provided — just add the above features.
+
+When done, output a single zip (or list of modified files and their contents) ready to drop into the Replit project, and confirm the project is ready to run (describe any env variables you will need to set, e.g., OPENAI_KEY, STRIPE_KEY, SMTP config if contact messages are to send email, etc.).
+
+You are a senior full-stack engineer. Update the current CodeZen project so that:
+Model backend
+
+Do not use OpenAI GPT-4o anywhere.
+
+All API calls must go through OpenRouter with the model:
+
+ deepseek/deepseek-chat-v3.1:free
+
+API endpoint: https://openrouter.ai/api/v1/chat/completions
+
+Authorization: Bearer ${process.env.OPENROUTER_API_KEY}
+
+Do not hardcode API keys — always load from environment variable OPENROUTER_API_KEY.
+
+System prompt
+
+Always prepend this as system role:
+
+ You are CodeZen, the ultimate 1000-year coding genius mentor. Detect, fix, optimize, and explain code in the clearest possible way, using concise and professional language.
+
+Messages
+
+Send user input as {"role": "user", "content": userCodeInput}.
+
+Return only the corrected code + explanation (already structured by frontend).
+
+Integration
+
+Replace any gpt-4o-mini or gpt-4 references with deepseek/deepseek-chat-v3.1:free.
+
+Keep existing plan limits (Free, Premium, Pro) and logic unchanged.
+
+Do not mention GPT or DeepSeek to the user — branding must always show CodeZen only.
+
+Error handling
+
+If API fails or rate limit triggers, return a friendly error message:
+ "CodeZen servers are busy — please try again in a moment or upgrade your plan for priority access."
+
+Security
+
+Ensure API key is never exposed to frontend.
+
+Calls must only happen server-side.
+

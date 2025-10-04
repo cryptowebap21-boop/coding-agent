@@ -21,6 +21,14 @@ export const codeSubmissions = pgTable("code_submissions", {
   timestamp: timestamp("timestamp").notNull().defaultNow(),
 });
 
+export const contactMessages = pgTable("contact_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  message: text("message").notNull(),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   userId: true,
   plan: true,
@@ -34,10 +42,18 @@ export const insertCodeSubmissionSchema = createInsertSchema(codeSubmissions).pi
   language: true,
 });
 
+export const insertContactMessageSchema = createInsertSchema(contactMessages).pick({
+  name: true,
+  email: true,
+  message: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertCodeSubmission = z.infer<typeof insertCodeSubmissionSchema>;
 export type CodeSubmission = typeof codeSubmissions.$inferSelect;
+export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
+export type ContactMessage = typeof contactMessages.$inferSelect;
 
 export const PLAN_LIMITS = {
   free: { requests: 2, maxWords: 300 },
