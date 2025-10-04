@@ -34,7 +34,7 @@ Code to analyze:
 ${code}`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4o-mini",
       messages: [
         {
           role: "system",
@@ -46,7 +46,7 @@ ${code}`;
         }
       ],
       response_format: { type: "json_object" },
-      max_completion_tokens: 8192,
+      temperature: 0.7,
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
