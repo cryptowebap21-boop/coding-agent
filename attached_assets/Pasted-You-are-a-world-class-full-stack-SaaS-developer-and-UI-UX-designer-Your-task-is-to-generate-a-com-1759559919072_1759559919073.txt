@@ -1,0 +1,81 @@
+You are a world-class full-stack SaaS developer and UI/UX designer. Your task is to generate a **complete, production-ready website** called "CodeZen" — a code error correction and optimization SaaS. The website should be Gen Z-friendly, visually appealing, smooth, and professional. It should be ready to run on Replit, except the OpenAI API key, which will be inserted later. 
+
+Generate **all frontend, backend, and supporting files**.
+
+### Frontend Requirements:
+- **Tech:** React + TailwindCSS + framer-motion for animations
+- **Landing Page:** 
+  - Headline: “CodeZen — Fix, Optimize, and Level Up Your Code”
+  - Subheading: “Automatically correct errors, optimize logic, and understand every fix with expert reasoning.”
+  - CTA buttons: Free Trial / Upgrade
+  - Feature cards with hover animations
+  - Plan comparison cards (Free / Premium / Pro)
+- **Dashboard Page:** 
+  - Left panel: Code input box (textarea)
+  - Right panel: Corrected code + reasoning (side-by-side)
+  - Syntax highlighting for JS, Python, Java, C#, PHP, Ruby
+  - Copy-to-clipboard button
+  - Loader animation while processing
+  - Request counter/progress bar for plan usage
+  - Fade-in animation for each entry
+- **Account/Settings Page:** 
+  - Plan info, daily usage, logout
+  - Dark/light mode toggle
+- **Design:** 
+  - Primary dark mode (#1e1e2f), accents cyan (#00ffd5) and pastel purple (#b28cff)
+  - Rounded buttons, smooth hover effects
+  - Micro-interactions for all key actions
+  - Responsive design for desktop, tablet, mobile
+
+### Backend Requirements:
+- **Tech:** Node.js + Express
+- **Endpoints:** 
+  - POST `/api/fix`: accepts `{ user_id, code_text, plan }`, returns corrected code + reasoning JSON
+  - GET `/api/user`: returns plan info, remaining requests
+  - GET `/api/history`: returns past submissions
+  - POST `/api/upgrade`: placeholder for Stripe checkout
+- **Plan Logic:** 
+  - Free: 2 requests/day, max 300 words input
+  - Premium: 40 requests/day, max 800 words input
+  - Pro: 80 requests/day, max 1,500 words input
+  - Enforce input limits in backend; if exceeded, return error: “Your snippet exceeds your current plan’s limit. Upgrade to process larger code.”
+- **GPT Backend Integration:**
+  - Use GPT-4o-mini API
+  - Meta-prompt: 
+    ```
+    You are a legendary software engineer with 1000 years of combined experience. 
+    Correct the user's code and provide detailed reasoning of mistakes fixed and optimizations applied. 
+    Output JSON:
+    {
+      "corrected_code": "<corrected code>",
+      "reasoning": "<clear explanation of what was fixed and why>"
+    }
+    Always produce professional-grade results. Do NOT mention token or word limits.
+    ```
+- **History:** store each submission with code input, corrected output, reasoning, timestamp
+
+### Billing:
+- Stripe integration placeholders for Free/Premium/Pro upgrades
+
+### Features:
+- Code input box enforces plan input limit on frontend
+- Loader animations for GPT processing
+- Copy-to-clipboard for output
+- Plan usage progress bar
+- Dark/light mode toggle
+- Side-by-side display of original and corrected code
+- All UI elements modern, smooth, Gen Z-friendly
+
+### Branding:
+- Emphasize CodeZen as **elite, cost-effective, professional code optimizer**
+- Do not mention GPT or other AI providers anywhere
+- Frontend banners, dashboard, and notifications should reinforce brand superiority
+
+### Deliverables:
+- Full React frontend with Tailwind styling and framer-motion animations
+- Full Node.js backend with Express
+- Routing and API integration for all endpoints
+- Plan enforcement logic and history tracking
+- Placeholder Stripe checkout integration
+- Full styling, layout, responsive design, smooth animations
+- Everything ready to run on Replit
